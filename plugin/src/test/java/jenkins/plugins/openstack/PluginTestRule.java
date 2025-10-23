@@ -114,25 +114,26 @@ public final class PluginTestRule extends JenkinsRule {
         if (Jenkins.getInstanceOrNull() != null) {
             dummyUserData("dummyUserDataId");
         }
-        return new SlaveOptions(
-                new BootSource.VolumeSnapshot("id"),
-                "hw",
-                "nw1,mw2",
-                "dummyUserDataId",
-                1,
-                2,
-                "pool",
-                "sg",
-                "az",
-                1,
-                null,
-                10,
-                "jvmo",
-                "fsRoot",
-                LauncherFactory.JNLP.JNLP,
-                mkListOfNodeProperties(1, 2),
-                1,
-                null);
+        return SlaveOptions.builder()
+                .bootSource(new BootSource.VolumeSnapshot("id"))
+                .hardwareId("hw")
+                .networkId("nw1,mw2")
+                .userDataId("dummyUserDataId")
+                .instanceCap(1)
+                .instancesMin(2)
+                .floatingIpPool("pool")
+                .securityGroups("sg")
+                .availabilityZone("az")
+                .startTimeout(1)
+                .keyPairName(null)
+                .numExecutors(10)
+                .jvmOptions("jvmo")
+                .fsRoot("fsRoot")
+                .launcherFactory(LauncherFactory.JNLP.JNLP)
+                .nodeProperties(mkListOfNodeProperties(1, 2))
+                .retentionTime(1)
+                .configDrive(null)
+                .build();
     }
 
     public static List<NodeProperty<Node>> mkListOfNodeProperties(int... npTypes) {

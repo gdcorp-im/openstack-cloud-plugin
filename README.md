@@ -105,6 +105,10 @@ jenkins:
               credentialsId: "openstack_ssh_key"
               javaPath: "/bin/true"
           retentionTime: 42
+          customMetadata: |
+            environment=production
+            team=platform
+            jenkins_url=${JENKINS_URL}
         templates:
           - name: "empty"
             labels: "linux"
@@ -118,6 +122,9 @@ jenkins:
               bootSource:
                 volumeSnapshot:
                   name: "Volume name"
+              customMetadata: |
+                environment=staging
+                volume_type=snapshot
           - name: "volumeFromImage"
             labels: "volume from image"
             slaveOptions:

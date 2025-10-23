@@ -541,6 +541,51 @@ public final class SlaveOptionsDescriptor extends OsAuthDescriptor<SlaveOptions>
         return jcsd.nodePropertyDescriptors(null);
     }
 
+    @Restricted(DoNotUse.class)
+    @RequirePOST
+    public FormValidation doCheckCustomMetadata(@QueryParameter String value) {
+        Jenkins.get().checkPermission(Jenkins.ADMINISTER);
+        if (Util.fixEmpty(value) == null) {
+            return FormValidation.ok();
+        }
+        
+        // Reserved keys that cannot be overridden
+        String[] reservedKeys = {"jenkins-cloud-name", "jenkins-template-name", "jenkins-server-scope"};
+        
+        String[] lines = value.split("\n");
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].trim();
+            if (line.isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            
+            int equalsIndex = line.indexOf('=');
+            if (equalsIndex <= 0) {
+                return FormValidation.error("Invalid format at line " + (i + 1) + ": " + line + ". Expected format: key=value");
+            }
+            
+            String key = line.substring(0, equalsIndex).trim();
+            String val = line.substring(equalsIndex + 1).trim();
+            
+            if (key.isEmpty()) {
+                return FormValidation.error("Empty key at line " + (i + 1) + ": " + line);
+            }
+            
+            if (val.isEmpty()) {
+                return FormValidation.error("Empty value at line " + (i + 1) + ": " + line);
+            }
+            
+            // Check for reserved keys
+            for (String reserved : reservedKeys) {
+                if (key.equals(reserved)) {
+                    return FormValidation.error("Reserved key '" + reserved + "' cannot be overridden at line " + (i + 1));
+                }
+            }
+        }
+        
+        return FormValidation.ok();
+    }
+
     @Override
     @Restricted(NoExternalUse.class) // Stapler
     public SlaveOptions newInstance(@Nullable StaplerRequest req, @Nonnull JSONObject formData) throws FormException {

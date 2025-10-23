@@ -53,7 +53,7 @@ import org.kohsuke.stapler.DataBoundConstructor;
 public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
     private static final long serialVersionUID = -1L;
     private static final SlaveOptions EMPTY = new SlaveOptions(
-            null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+            null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
 
     // Provisioning attributes
     private /*final*/ @CheckForNull BootSource bootSource;
@@ -90,6 +90,8 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
     private final Integer retentionTime;
 
     private final @CheckForNull Boolean configDrive;
+
+    private final @CheckForNull String customMetadata;
 
     // Replaced by BootSource
     @Deprecated
@@ -168,6 +170,10 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
         return configDrive;
     }
 
+    public @CheckForNull String getCustomMetadata() {
+        return customMetadata;
+    }
+
     public SlaveOptions(Builder b) {
         this(
                 b.bootSource,
@@ -187,7 +193,8 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
                 b.launcherFactory,
                 b.nodeProperties,
                 b.retentionTime,
-                b.configDrive);
+                b.configDrive,
+                b.customMetadata);
     }
 
     @DataBoundConstructor
@@ -210,7 +217,8 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
             LauncherFactory launcherFactory,
             @CheckForNull List<? extends NodeProperty<?>> nodeProperties,
             Integer retentionTime,
-            @CheckForNull Boolean configDrive) {
+            @CheckForNull Boolean configDrive,
+            @CheckForNull String customMetadata) {
         this.bootSource = bootSource;
         this.hardwareId = Util.fixEmpty(hardwareId);
         this.networkId = Util.fixEmpty(networkId);
@@ -233,6 +241,7 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
         }
         this.retentionTime = retentionTime;
         this.configDrive = configDrive;
+        this.customMetadata = Util.fixEmpty(customMetadata);
     }
 
     private Object readResolve() {
@@ -266,6 +275,7 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
                 .nodeProperties(_override(this.nodeProperties, o.nodeProperties))
                 .retentionTime(_override(this.retentionTime, o.retentionTime))
                 .configDrive(_override(this.configDrive, o.configDrive))
+                .customMetadata(_override(this.customMetadata, o.customMetadata))
                 .build();
     }
 
@@ -296,6 +306,7 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
                 .nodeProperties(_erase(this.nodeProperties, defaults.nodeProperties))
                 .retentionTime(_erase(this.retentionTime, defaults.retentionTime))
                 .configDrive(_erase(this.configDrive, defaults.configDrive))
+                .customMetadata(_erase(this.customMetadata, defaults.customMetadata))
                 .build();
     }
 
@@ -327,6 +338,7 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
                 .append("nodeProperties", nodeProperties)
                 .append("retentionTime", retentionTime)
                 .append("configDrive", configDrive)
+                .append("customMetadata", customMetadata)
                 .toString();
     }
 
@@ -354,7 +366,8 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
         if (!Objects.equals(launcherFactory, that.launcherFactory)) return false;
         if (!Objects.equals(nodeProperties, that.nodeProperties)) return false;
         if (!Objects.equals(retentionTime, that.retentionTime)) return false;
-        return Objects.equals(configDrive, that.configDrive);
+        if (!Objects.equals(configDrive, that.configDrive)) return false;
+        return Objects.equals(customMetadata, that.customMetadata);
     }
 
     @Override
@@ -377,6 +390,7 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
         result = 31 * result + (nodeProperties != null ? nodeProperties.hashCode() : 0);
         result = 31 * result + (retentionTime != null ? retentionTime.hashCode() : 0);
         result = 31 * result + (configDrive != null ? configDrive.hashCode() : 0);
+        result = 31 * result + (customMetadata != null ? customMetadata.hashCode() : 0);
         return result;
     }
 
@@ -402,7 +416,8 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
                 .launcherFactory(launcherFactory)
                 .nodeProperties(nodeProperties)
                 .retentionTime(retentionTime)
-                .configDrive(configDrive);
+                .configDrive(configDrive)
+                .customMetadata(customMetadata);
     }
 
     public static @Nonnull SlaveOptions empty() {
@@ -437,6 +452,7 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
         private @CheckForNull List<? extends NodeProperty<?>> nodeProperties;
         private @CheckForNull Integer retentionTime;
         private @CheckForNull Boolean configDrive;
+        private @CheckForNull String customMetadata;
 
         public Builder() {}
 
@@ -531,6 +547,11 @@ public class SlaveOptions implements Describable<SlaveOptions>, Serializable {
 
         public @Nonnull Builder configDrive(Boolean configDrive) {
             this.configDrive = configDrive;
+            return this;
+        }
+
+        public @Nonnull Builder customMetadata(String customMetadata) {
+            this.customMetadata = customMetadata;
             return this;
         }
     }

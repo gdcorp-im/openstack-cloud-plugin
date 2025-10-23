@@ -110,8 +110,17 @@ public class SlaveOptionsTest {
     @Test
     public void emptyStrings() {
         SlaveOptions nulls = SlaveOptions.empty();
-        SlaveOptions emptyStrings = new SlaveOptions(
-                null, "", "", "", null, null, "", "", "", null, "", null, "", "", null, null, null, null);
+        SlaveOptions emptyStrings = SlaveOptions.builder()
+                .hardwareId("")
+                .networkId("")
+                .userDataId("")
+                .floatingIpPool("")
+                .securityGroups("")
+                .availabilityZone("")
+                .jvmOptions("")
+                .fsRoot("")
+                .keyPairName("")
+                .build();
         SlaveOptions emptyBuilt = SlaveOptions.builder()
                 .hardwareId("")
                 .networkId("")

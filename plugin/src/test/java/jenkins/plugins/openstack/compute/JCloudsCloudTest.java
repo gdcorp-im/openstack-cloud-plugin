@@ -137,50 +137,52 @@ public class JCloudsCloudTest {
         JCloudsSlaveTemplate template = new JCloudsSlaveTemplate(
                 "template",
                 "label",
-                new SlaveOptions(
-                        new BootSource.Image("iid"),
-                        "hw",
-                        "nw",
-                        "ud",
-                        1,
-                        0,
-                        "public",
-                        "sg",
-                        "az",
-                        2,
-                        "kp",
-                        3,
-                        "jvmo",
-                        "fsRoot",
-                        LauncherFactory.JNLP.JNLP,
-                        null,
-                        4,
-                        false));
+                SlaveOptions.builder()
+                        .bootSource(new BootSource.Image("iid"))
+                        .hardwareId("hw")
+                        .networkId("nw")
+                        .userDataId("ud")
+                        .instanceCap(1)
+                        .instancesMin(0)
+                        .floatingIpPool("public")
+                        .securityGroups("sg")
+                        .availabilityZone("az")
+                        .startTimeout(2)
+                        .keyPairName("kp")
+                        .numExecutors(3)
+                        .jvmOptions("jvmo")
+                        .fsRoot("fsRoot")
+                        .launcherFactory(LauncherFactory.JNLP.JNLP)
+                        .nodeProperties(null)
+                        .retentionTime(4)
+                        .configDrive(false)
+                        .build());
         JCloudsCloud cloud = new JCloudsCloud(
                 "openstack",
                 "endPointUrl",
                 false,
                 "zone",
                 10000,
-                new SlaveOptions(
-                        new BootSource.VolumeSnapshot("vsid"),
-                        "HW",
-                        "NW",
-                        "UD",
-                        6,
-                        4,
-                        null,
-                        "SG",
-                        "AZ",
-                        7,
-                        "KP",
-                        8,
-                        "JVMO",
-                        "FSrOOT",
-                        new LauncherFactory.SSH("cid"),
-                        null,
-                        9,
-                        false),
+                SlaveOptions.builder()
+                        .bootSource(new BootSource.VolumeSnapshot("vsid"))
+                        .hardwareId("HW")
+                        .networkId("NW")
+                        .userDataId("UD")
+                        .instanceCap(6)
+                        .instancesMin(4)
+                        .floatingIpPool(null)
+                        .securityGroups("SG")
+                        .availabilityZone("AZ")
+                        .startTimeout(7)
+                        .keyPairName("KP")
+                        .numExecutors(8)
+                        .jvmOptions("JVMO")
+                        .fsRoot("FSrOOT")
+                        .launcherFactory(new LauncherFactory.SSH("cid"))
+                        .nodeProperties(null)
+                        .retentionTime(9)
+                        .configDrive(false)
+                        .build(),
                 Collections.singletonList(template),
                 openstackAuth);
         j.jenkins.clouds.add(cloud);

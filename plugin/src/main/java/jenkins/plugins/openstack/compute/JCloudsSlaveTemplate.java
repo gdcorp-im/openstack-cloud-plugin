@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -355,6 +356,25 @@ public class JCloudsSlaveTemplate implements Describable<JCloudsSlaveTemplate>, 
             builder.configDrive(configDrive);
         }
 
+        // Process custom metadata with variable expansion
+        Map<String, String> customMetadata = parseAndMergeMetadata(cloud.getEffectiveSlaveOptions(), opts);
+        if (!customMetadata.isEmpty()) {
+            String rootUrl = Util.fixNull(Jenkins.get().getRootUrl());
+            UserDataVariableResolver resolver = new UserDataVariableResolver(rootUrl, serverName, labelString, opts);
+            
+            for (Map.Entry<String, String> entry : customMetadata.entrySet()) {
+                String key = entry.getKey();
+                String value = entry.getValue();
+                
+                // Apply variable expansion to the value
+                String expandedValue = Util.replaceMacro(value, resolver);
+                if (expandedValue != null) {
+                    builder.addMetadataItem(key, expandedValue);
+                    LOGGER.fine("Adding custom metadata: " + key + "=" + expandedValue);
+                }
+            }
+        }
+
         Server server = openstack.bootAndWaitActive(builder, opts.getStartTimeout());
         try {
             if (bootSource != null) {
@@ -532,6 +552,51 @@ public class JCloudsSlaveTemplate implements Describable<JCloudsSlaveTemplate>, 
             totalServers++;
         }
         return totalServers;
+    }
+
+    /**
+     * Parse and merge custom metadata from cloud and template levels.
+     * Template metadata overrides cloud metadata for duplicate keys.
+     */
+    private @Nonnull Map<String, String> parseAndMergeMetadata(@Nonnull SlaveOptions cloudOpts, @Nonnull SlaveOptions templateOpts) {
+        Map<String, String> mergedMetadata = new LinkedHashMap<>();
+        
+        // Parse cloud-level metadata
+        String cloudMetadata = cloudOpts.getCustomMetadata();
+        if (cloudMetadata != null && !cloudMetadata.trim().isEmpty()) {
+            parseMetadataString(cloudMetadata, mergedMetadata);
+        }
+        
+        // Parse template-level metadata (overrides cloud metadata)
+        String templateMetadata = templateOpts.getCustomMetadata();
+        if (templateMetadata != null && !templateMetadata.trim().isEmpty()) {
+            parseMetadataString(templateMetadata, mergedMetadata);
+        }
+        
+        return mergedMetadata;
+    }
+    
+    /**
+     * Parse a multi-line metadata string into a map.
+     * Format: one key=value pair per line, empty lines and comments (#) are ignored.
+     */
+    private void parseMetadataString(@Nonnull String metadataString, @Nonnull Map<String, String> metadataMap) {
+        String[] lines = metadataString.split("\n");
+        for (String line : lines) {
+            line = line.trim();
+            if (line.isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            
+            int equalsIndex = line.indexOf('=');
+            if (equalsIndex > 0) {
+                String key = line.substring(0, equalsIndex).trim();
+                String value = line.substring(equalsIndex + 1).trim();
+                if (!key.isEmpty() && !value.isEmpty()) {
+                    metadataMap.put(key, value);
+                }
+            }
+        }
     }
 
     @Override

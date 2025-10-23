@@ -586,4 +586,66 @@ public class JCloudsSlaveTemplateTest {
                 Arrays.asList("uuid-empty", "uuid-full", "uuid-loaded", "uuid-empty"),
                 selectNetworkIds(os, "empty|full,full,loaded|empty,empty"));
     }
+
+    @Test
+    public void testCustomMetadataInSlaveOptions() throws Exception {
+        // Test that customMetadata field is properly handled in SlaveOptions
+        SlaveOptions options = SlaveOptions.builder()
+                .customMetadata("environment=production\n" +
+                               "team=platform\n" +
+                               "# This is a comment\n" +
+                               "jenkins_url=${JENKINS_URL}\n" +
+                               "\n" +  // Empty line
+                               "version=1.0")
+                .build();
+        
+        assertThat(options.getCustomMetadata(), is("environment=production\n" +
+                                                   "team=platform\n" +
+                                                   "# This is a comment\n" +
+                                                   "jenkins_url=${JENKINS_URL}\n" +
+                                                   "\n" +
+                                                   "version=1.0"));
+    }
+
+    @Test
+    public void testCustomMetadataMerging() throws Exception {
+        // Test that customMetadata is properly merged in override scenarios
+        SlaveOptions cloudOptions = SlaveOptions.builder()
+                .customMetadata("environment=staging\n" +
+                               "team=dev\n" +
+                               "region=us-east-1")
+                .build();
+        
+        SlaveOptions templateOptions = SlaveOptions.builder()
+                .customMetadata("environment=production\n" +  // Overrides cloud
+                               "version=2.0\n" +              // New key
+                               "team=platform")               // Overrides cloud
+                .build();
+        
+        SlaveOptions merged = cloudOptions.override(templateOptions);
+        
+        // Template values should override cloud values
+        assertThat(merged.getCustomMetadata(), is("environment=production\n" +
+                                                   "version=2.0\n" +
+                                                   "team=platform"));
+    }
+
+    @Test
+    public void testCustomMetadataWithEmptyValues() throws Exception {
+        // Test that empty customMetadata is handled correctly
+        SlaveOptions options1 = SlaveOptions.builder()
+                .customMetadata("")
+                .build();
+        
+        SlaveOptions options2 = SlaveOptions.builder()
+                .customMetadata(null)
+                .build();
+        
+        SlaveOptions options3 = SlaveOptions.builder()
+                .build();
+        
+        assertThat(options1.getCustomMetadata(), is(""));
+        assertThat(options2.getCustomMetadata(), is(nullValue()));
+        assertThat(options3.getCustomMetadata(), is(nullValue()));
+    }
 }

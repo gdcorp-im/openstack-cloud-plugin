@@ -31,6 +31,10 @@ jenkins:
             - nodePropertyOne
             - nodePropertyThree
           retentionTime: 42
+          customMetadata: |
+            environment=test
+            team=ci
+            jenkins_url=${JENKINS_URL}
         templates:
           - name: "empty"
             labels: "linux"

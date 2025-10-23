@@ -1,0 +1,39 @@
+<div>
+    <p>
+        Custom metadata to be attached to OpenStack instances during provisioning.
+    </p>
+    <p>
+        <strong>Format:</strong> One key=value pair per line. Empty lines and lines starting with # are ignored.
+    </p>
+    <p>
+        <strong>Example:</strong><br/>
+        <code>
+            environment=production<br/>
+            team=platform<br/>
+            jenkins_url=${JENKINS_URL}<br/>
+            # This is a comment
+        </code>
+    </p>
+    <p>
+        <strong>Variable Expansion:</strong> Values support variable expansion using the same variables as user data:
+        <ul>
+            <li><code>${JENKINS_URL}</code> - Jenkins instance URL</li>
+            <li><code>${AGENT_NAME}</code> - Agent name</li>
+            <li><code>${SLAVE_LABELS}</code> - Node labels</li>
+            <li><code>${SLAVE_JENKINS_HOME}</code> - Remote FS root</li>
+            <li>And other variables available in user data</li>
+        </ul>
+    </p>
+    <p>
+        <strong>Merging Behavior:</strong> When both cloud-level and template-level metadata are defined,
+        template metadata values override cloud metadata values for duplicate keys.
+    </p>
+    <p>
+        <strong>Reserved Keys:</strong> The following keys are reserved and cannot be overridden:
+        <ul>
+            <li><code>jenkins-cloud-name</code></li>
+            <li><code>jenkins-template-name</code></li>
+            <li><code>jenkins-server-scope</code></li>
+        </ul>
+    </p>
+</div>
