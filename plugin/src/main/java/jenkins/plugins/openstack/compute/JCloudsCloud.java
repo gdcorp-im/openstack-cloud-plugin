@@ -558,7 +558,7 @@ public class JCloudsCloud extends Cloud implements SlaveOptions.Holder {
                 .startTimeout(600000)
                 .numExecutors(1)
                 .fsRoot("/jenkins")
-                .securityGroups("default")
+                .securityGroups("")
                 .configDrive(false)
                 .build();
 

@@ -315,7 +315,7 @@ public class JCloudsCloudTest {
         assertEquals("jenkins-testing", to.getKeyPairName());
         assertThat(to.getLauncherFactory(), instanceOf(LauncherFactory.SSH.class));
         assertEquals(null, to.getNodeProperties());
-        assertEquals("default", to.getSecurityGroups());
+        assertEquals("", to.getSecurityGroups());
         assertEquals("zone", to.getAvailabilityZone());
         assertEquals("jenkins.plugins.openstack.compute.UserDataConfig.1455188317989", to.getUserDataId());
 
