@@ -12,8 +12,31 @@
     <f:entry title="User Name" field="userName">
        <f:textbox clazz="required"/>
      </f:entry>
+    
     <f:entry title="Password" field="password">
-        <f:password clazz="required"/>
+        <f:password/>
     </f:entry>
+    
+    <f:entry>
+        <f:description>
+            Optionally retrieve the password from HashiCorp Vault. If Vault is configured, the password field above will be ignored.
+        </f:description>
+    </f:entry>
+    
+    <f:entry title="Vault AppRole Credential" field="vaultCredentialId">
+        <f:select/>
+    </f:entry>
+    <f:entry title="Vault Secret Path" field="vaultSecretPath">
+        <f:textbox placeholder="e.g., secret/data/openstack"/>
+    </f:entry>
+    <f:entry title="Vault Secret Key" field="vaultSecretKey">
+        <f:textbox placeholder="e.g., password"/>
+    </f:entry>
+    <f:validateButton 
+        title="Test Vault Connection" 
+        progress="Testing Vault connection..." 
+        method="testConnection" 
+        with="vaultCredentialId,vaultSecretPath,vaultSecretKey"/>
+    
   <st:include page="id-and-description" class="${descriptor.clazz}"/>
 </j:jelly>
